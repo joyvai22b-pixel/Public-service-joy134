@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PS PRO | Enterprise</title>
+    
+    <meta name="theme-color" content="#F59E0B">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/711/711768.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <style>
+        body { font-family: 'Outfit', sans-serif; background: #0F172A; color: white; overflow-x: hidden; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; }
+        .admin-btn { background: linear-gradient(135deg, #4F46E5, #9333EA); }
+        .driver-btn { background: linear-gradient(135deg, #10B981, #059669); }
+        .user-btn { background: linear-gradient(135deg, #F59E0B, #D97706); }
+        .input-field { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 16px; border-radius: 16px; width: 100%; outline: none; color: white; }
+        .hide { display: none !important; }
+        #install-popup { position: fixed; bottom: 100px; left: 20px; right: 20px; z-index: 999; }
+    </style>
+</head>
+<body>
+
+<div id="install-popup" class="hide glass p-5 flex justify-between items-center border-amber-500/50 border-2">
+    <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-amber-500 rounded-2xl flex items-center justify-center text-black font-black">PS</div>
+        <div>
+            <p class="font-bold text-sm">Install PS PRO</p>
+            <p class="text-[10px] opacity-60">অ্যাপ হিসেবে ব্যবহার করুন</p>
+        </div>
+    </div>
+    <button id="install-btn" class="bg-amber-500 text-black px-4 py-2 rounded-xl font-bold text-xs">INSTALL</button>
+</div>
+
+<header class="p-6 flex justify-between items-center">
+    <div>
+        <h1 class="text-2xl font-black text-amber-500 tracking-tighter">PS PRO</h1>
+        <p class="text-[10px] text-slate-400 font-bold uppercase">Smart Mobility</p>
+    </div>
+    <div class="flex gap-3">
+        <button onclick="showAdminLogin()" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center border border-white/10">
+            <img src="https://cdn-icons-png.flaticon.com/512/900/900618.png" class="w-5 invert">
+        </button>
+        <a href="tel:6289071110" class="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <img src="https://cdn-icons-png.flaticon.com/512/3616/3616215.png" class="w-5 invert">
+        </a>
+    </div>
+</header>
+
+<main class="p-4 pb-32 max-w-md mx-auto">
+
+    <section id="sec-user" class="space-y-6">
+        <div class="glass p-6">
+            <h2 class="text-xl font-black mb-4">কোথায় যেতে চান?</h2>
+            <div class="space-y-3">
+                <input type="text" id="u-from" placeholder="পিকআপ লোকেশন..." class="input-field">
+                <input type="text" id="u-to" placeholder="গন্তব্য ঠিকানা..." class="input-field">
+                <input type="tel" id="u-phone" placeholder="আপনার ফোন নম্বর" class="input-field">
+            </div>
+            
+            <div class="grid grid-cols-4 gap-3 mt-6">
+                <button onclick="setCat('Bike')" class="cat-btn bg-white/5 p-3 rounded-2xl border border-white/10 active:border-amber-500">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1714/1714343.png" class="w-8 mx-auto invert">
+                    <p class="text-[8px] mt-2 font-bold">BIKE</p>
+                </button>
+                <button onclick="setCat('Toto')" class="cat-btn bg-white/5 p-3 rounded-2xl border border-white/10 active:border-amber-500">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3202/3202926.png" class="w-8 mx-auto invert">
+                    <p class="text-[8px] mt-2 font-bold">TOTO</p>
+                </button>
+                <button onclick="setCat('Car')" class="cat-btn bg-white/5 p-3 rounded-2xl border border-white/10 active:border-amber-500">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2736/2736934.png" class="w-8 mx-auto invert">
+                    <p class="text-[8px] mt-2 font-bold">CAR</p>
+                </button>
+                <button onclick="setCat('Ambulance')" class="cat-btn bg-white/5 p-3 rounded-2xl border border-white/10 active:border-amber-500">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1048/1048339.png" class="w-8 mx-auto invert">
+                    <p class="text-[8px] mt-2 font-bold">AMBU</p>
+                </button>
+            </div>
+            <button onclick="bookRide()" class="user-btn w-full py-5 rounded-2xl mt-6 text-black font-black text-lg shadow-xl">বুকিং কনফার্ম করুন</button>
+        </div>
+    </section>
+
+    <section id="sec-driver" class="hide space-y-6">
+        <div id="dr-auth" class="glass p-8 text-center">
+            <img src="https://cdn-icons-png.flaticon.com/512/711/711768.png" class="w-16 mx-auto mb-4 invert opacity-20">
+            <h2 class="text-2xl font-black mb-2">ড্রাইভার প্যানেল</h2>
+            <p class="text-xs opacity-50 mb-6">আপনার নম্বর দিয়ে লগইন করুন</p>
+            <input type="tel" id="dr-login-ph" placeholder="মোবাইল নম্বর" class="input-field text-center mb-4">
+            <button onclick="driverLogin()" class="driver-btn w-full py-4 rounded-2xl font-bold">লগইন</button>
+        </div>
+
+        <div id="dr-dashboard" class="hide space-y-4">
+            <div class="glass p-5 border-l-4 border-green-500 flex justify-between">
+                <div><p class="text-[10px] opacity-50 uppercase">Balance</p><h3 class="text-xl font-bold text-green-500">৳ <span id="dr-bal">0</span></h3></div>
+                <div class="text-right"><p class="text-[10px] opacity-50 uppercase">Validity</p><h3 id="dr-val" class="text-sm font-bold">---</h3></div>
+            </div>
+            <h3 class="text-sm font-bold opacity-40 uppercase tracking-widest px-2">Available Jobs</h3>
+            <div id="job-list" class="space-y-4"></div>
+        </div>
+    </section>
+
+    <section id="sec-admin" class="hide space-y-6">
+        <div id="adm-auth" class="glass p-8 text-center">
+            <h2 class="text-2xl font-black mb-6 italic text-indigo-400">Admin Access</h2>
+            <input type="email" id="adm-email" placeholder="Email" class="input-field mb-3">
+            <input type="password" id="adm-pass" placeholder="Password" class="input-field mb-4">
+            <button onclick="adminAuth()" class="admin-btn w-full py-4 rounded-2xl font-bold">LOGIN ADMIN</button>
+        </div>
+
+        <div id="adm-dashboard" class="hide glass p-6">
+            <h3 class="font-bold mb-4">ড্রাইভার একটিভ করুন (৭ দিন)</h3>
+            <input type="tel" id="adm-ph" placeholder="ড্রাইভার নম্বর" class="input-field mb-3">
+            <select id="adm-cat" class="input-field mb-4 bg-slate-800">
+                <option value="Bike">Bike</option>
+                <option value="Toto">Toto</option>
+                <option value="Car">Car</option>
+                <option value="Ambulance">Ambulance</option>
+            </select>
+            <button onclick="approveDriver()" class="admin-btn w-full py-4 rounded-2xl font-bold">APPROVE DRIVER</button>
+        </div>
+    </section>
+
+    <div id="trip-ui" class="hide glass p-8 border-2 border-amber-500 text-center animate-pulse">
+        <p class="text-[10px] font-bold text-amber-500 tracking-widest uppercase mb-4">Active Ride Tracking</p>
+        <div class="grid grid-cols-2 gap-8">
+            <div><p class="text-[10px] opacity-50">DISTANCE</p><h2 class="text-4xl font-black"><span id="m-km">0</span> <small class="text-xs uppercase">km</small></h2></div>
+            <div><p class="text-[10px] opacity-50">TOTAL FARE</p><h2 class="text-4xl font-black text-amber-500">৳<span id="m-fare">0</span></h2></div>
+        </div>
+        <div id="dr-controls" class="hide mt-8 pt-6 border-t border-white/10 space-y-4">
+            <input type="number" id="manual-km" placeholder="কিমি লিখুন (যেমন: 2.5)" class="input-field text-center">
+            <button onclick="updateTrip()" class="w-full bg-white text-black py-4 rounded-2xl font-black">UPDATE METER</button>
+            <button onclick="completeTrip()" class="w-full bg-red-600 py-3 rounded-2xl font-bold text-sm">FINISH TRIP</button>
+        </div>
+    </div>
+
+</main>
+
+<nav class="fixed bottom-0 left-0 right-0 bg-slate-900/80 backdrop-blur-lg border-t border-white/5 flex justify-around p-4 z-50">
+    <button onclick="tab('user')" class="flex flex-col items-center gap-1 opacity-50" id="t-user">
+        <img src="https://cdn-icons-png.flaticon.com/512/1946/1946436.png" class="w-5 invert">
+        <span class="text-[9px] font-bold uppercase">Customer</span>
+    </button>
+    <button onclick="tab('driver')" class="flex flex-col items-center gap-1 opacity-50" id="t-driver">
+        <img src="https://cdn-icons-png.flaticon.com/512/711/711768.png" class="w-5 invert">
+        <span class="text-[9px] font-bold uppercase">Driver</span>
+    </button>
+</nav>
+
+<script>
+    // FIREBASE CONFIG
+    const firebaseConfig = {
+        apiKey: "AIzaSyDJmu9uD5rT5ee1jNLpMQaTVIa_-yTrPzw",
+        databaseURL: "https://public-service-11054-default-rtdb.firebaseio.com",
+        projectId: "public-service-11054",
+        appId: "1:639313474404:web:9ac4645e521021c044c071"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let selCat = 'Bike';
+    let rideId = null;
+    let drPhone = null;
+    const rates = { Bike: 10, Toto: 15, Car: 30, Ambulance: 40 };
+
+    // PWA INSTALL LOGIC
+    let invPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); invPrompt = e;
+        document.getElementById('install-popup').classList.remove('hide');
+    });
+    document.getElementById('install-btn').onclick = () => {
+        if(invPrompt) invPrompt.prompt();
+        document.getElementById('install-popup').classList.add('hide');
+    };
+
+    // UI TABS
+    function tab(p) {
+        document.querySelectorAll('section').forEach(s => s.classList.add('hide'));
+        document.getElementById('sec-'+p).classList.remove('hide');
+        document.querySelectorAll('nav button').forEach(b => b.classList.add('opacity-50'));
+        document.getElementById('t-'+p).classList.remove('opacity-50');
+    }
+    function setCat(c) { selCat = c; }
+
+    // CUSTOMER LOGIC
+    function bookRide() {
+        const from = document.getElementById('u-from').value;
+        const to = document.getElementById('u-to').value;
+        const ph = document.getElementById('u-phone').value;
+        if(!from || !to || !ph) return alert("সব তথ্য দিন");
+
+        const ref = db.ref('rides').push();
+        rideId = ref.key;
+        ref.set({ from, to, phone: ph, cat: selCat, status: 'searching', km: 0, fare: 0 });
+        
+        document.getElementById('sec-user').innerHTML = `
+            <div class="glass p-10 text-center animate-bounce">
+                <h2 class="text-xl font-black text-amber-500">ড্রাইভার খোঁজা হচ্ছে...</h2>
+                <p class="text-xs mt-3 opacity-60 italic">আপনার অনুরোধ ড্রাইভারদের পাঠানো হয়েছে</p>
+            </div>`;
+        trackRide(rideId);
+    }
+
+    // DRIVER LOGIC
+    function driverLogin() {
+        const ph = document.getElementById('dr-login-ph').value;
+        db.ref('drivers/'+ph).on('value', s => {
+            if(!s.exists()) return alert("আইডি একটিভ নয়!");
+            const d = s.val();
+            if(Date.now() > d.expiry) return alert("মেয়াদ শেষ!");
+            drPhone = ph;
+            document.getElementById('dr-auth').classList.add('hide');
+            document.getElementById('dr-dashboard').classList.remove('hide');
+            document.getElementById('dr-bal').innerText = d.balance;
+            document.getElementById('dr-val').innerText = Math.ceil((d.expiry - Date.now())/(1000*60*60*24)) + " দিন";
+            loadJobs(d.cat);
+        });
+    }
+
+    function loadJobs(cat) {
+        db.ref('rides').on('value', snap => {
+            const list = document.getElementById('job-list');
+            list.innerHTML = "";
+            snap.forEach(child => {
+                const r = child.val();
+                if(r.status === 'searching' && r.cat === cat) {
+                    list.innerHTML += `
+                        <div class="glass p-5 border-l-4 border-amber-500">
+                            <p class="text-sm font-bold">পিকআপ: ${r.from}</p>
+                            <p class="text-sm opacity-60 mt-1">ড্রপ: ${r.to}</p>
+                            <div class="flex gap-2 mt-4">
+                                <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(r.from)}" class="bg-white/10 p-3 rounded-xl"><img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" class="w-5 invert"></a>
+                                <button onclick="acceptTrip('${child.key}')" class="driver-btn flex-1 py-3 rounded-xl font-bold">ACCEPT TRIP</button>
+                            </div>
+                        </div>`;
+                }
+            });
+        });
+    }
+
+    function acceptTrip(id) {
+        rideId = id;
+        db.ref('rides/'+id).update({ status: 'live' });
+        document.getElementById('dr-dashboard').classList.add('hide');
+        document.getElementById('trip-ui').classList.remove('hide');
+        document.getElementById('dr-controls').classList.remove('hide');
+        trackRide(id);
+    }
+
+    function updateTrip() {
+        const km = document.getElementById('manual-km').value;
+        const fare = Math.round(km * rates[selCat]);
+        db.ref('rides/'+rideId).update({ km, fare });
+    }
+
+    function trackRide(id) {
+        db.ref('rides/'+id).on('value', s => {
+            const d = s.val();
+            if(d.status === 'live') {
+                document.getElementById('sec-user').classList.add('hide');
+                document.getElementById('trip-ui').classList.remove('hide');
+                document.getElementById('m-km').innerText = d.km;
+                document.getElementById('m-fare').innerText = d.fare;
+            }
+            if(d.status === 'done') {
+                alert("ট্রিপ সম্পন্ন হয়েছে! ভাড়া: ৳"+d.fare);
+                location.reload();
+            }
+        });
+    }
+
+    function completeTrip() { db.ref('rides/'+rideId).update({ status: 'done' }); }
+
+    // ADMIN LOGIC
+    function showAdminLogin() { tab('admin'); }
+    function adminAuth() {
+        const email = document.getElementById('adm-email').value;
+        const pass = document.getElementById('adm-pass').value;
+        // Jayanta's Details from saved memory
+        if(email === 'jayantakirtania410@gmail.com' && pass === '787648255') {
+            document.getElementById('adm-auth').classList.add('hide');
+            document.getElementById('adm-dashboard').classList.remove('hide');
+        } else { alert("ভুল পাসওয়ার্ড!"); }
+    }
+
+    function approveDriver() {
+        const ph = document.getElementById('adm-ph').value;
+        const cat = document.getElementById('adm-cat').value;
+        const exp = Date.now() + (7 * 24 * 60 * 60 * 1000);
+        db.ref('drivers/'+ph).set({ active: true, expiry: exp, cat, balance: 50 });
+        alert("ড্রাইভার আইডি একটিভ হয়েছে!");
+    }
+</script>
+
+</body>
+</html>
